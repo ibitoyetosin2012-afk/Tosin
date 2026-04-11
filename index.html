@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cviral Chat Final</title>
+
+<style>
+body {margin:0;font-family:Arial;background:#f0f2f5;}
+
+.screen{display:none;padding:15px;}
+.active{display:block;}
+
+.user{
+display:flex;align-items:center;
+padding:10px;border-bottom:1px solid #eee;
+background:white;cursor:pointer;
+}
+
+.user img{
+width:40px;height:40px;border-radius:50%;
+margin-right:10px;
+object-fit:cover;
+}
+
+#chatBox{
+height:50vh;
+overflow-y:auto;
+background:#efeae2;
+padding:10px;
+border-radius:10px;
+display:flex;
+flex-direction:column;
+}
+
+.msg{
+background:white;
+margin:6px;
+padding:8px;
+border-radius:10px;
+max-width:75%;
+word-wrap:break-word;
+}
+
+.me{
+background:#dcf8c6;
+margin-left:auto;
+text-align:right;
+}
+
+.name{font-size:12px;font-weight:bold;color:#555;}
+.time{font-size:10px;color:gray;}
+
+#header{
+background:#075E54;
+color:white;
+padding:10px;
+border-radius:10px;
+margin-bottom:10px;
+}
+
+button{margin:5px;padding:10px;background:#25D366;color:white;border:none;border-radius:8px;}
+input{margin:5px;padding:10px;width:90%;}
+
+#loading{
+display:none;
+font-size:12px;
+text-align:center;
+color:gray;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- REGISTER -->
+<div id="register" class="screen active">
+<h2>Cviral Chat</h2>
+<input id="name" placeholder="Enter name">
+<input type="file" id="pic">
+<button onclick="register()">Enter</button>
+</div>
+
+<!-- USERS -->
+<div id="usersScreen" class="screen">
+<h3>Users</h3>
+<button onclick="openProfile()">Edit Profile</button>
+<div id="users"></div>
+</div>
+
+<!-- PROFILE -->
+<div id="profileScreen" class="screen">
+<h3>Edit Profile</h3>
+<input id="newName" placeholder="New name">
+<input type="file" id="newPic">
+<button onclick="saveProfile()">Save</button>
+<button onclick="goUsers()">⬅ Back</button>
+</div>
+
+<!-- CHAT -->
+<div id="chatScreen" class="screen">
+
+<div id="header"></div>
+<div id="chatBox"></div>
+
+<div id="loading">⏳ sending...</div>
+
+<input id="msgInput" placeholder="Message...">
+<input type="file" id="imgInput">
+
+<button onclick="sendMsg()">Send</button>
+<button onclick="goUsers()">⬅ Back</button>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
+import {
+getDatabase, ref, set, push, onValue, off
+} from "https://www.gstatic.com/firebasejs/12.12.0/firebase-database.js";
+
+const app = initializeApp({
+apiKey:"AIzaSyAy-U5dpfgqnrTN9LKFJQjx1mbzcX37P64",
+databaseURL:"https://cviral-9cb43-default-rtdb.firebaseio.com"
+});
+
+const db = getDatabase(app);
+
+/* USER DATA */
+let myName = localStorage.getItem("name") || "";
+let myPic = localStorage.getItem("pic") || "";
+let currentChat = "";
+let chatRef = null;
+
+/* AUTO LOGIN */
+if(myName){
+openUsers();
+saveUser();
+}
+
+/* SCREEN CONTROL */
+function show(id){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+/* REGISTER */
+window.register=function(){
+let name=document.getElementById("name").value;
+let file=document.getElementById("pic").files[0];
+
+if(!name) return;
+
+let reader=new FileReader();
+
+reader.onload=e=>{
+myName=name;
+myPic=e.target.result || "";
+
+localStorage.setItem("name",myName);
+localStorage.setItem("pic",myPic);
+
+saveUser();
+openUsers();
+};
+
+if(file) reader.readAsDataURL(file);
+};
+
+/* SAVE USER */
+function saveUser(){
+set(ref(db,"users/"+myName),{
+name:myName,
+pic:myPic || "https://via.placeholder.com/40",
+online:true,
+lastSeen:Date.now()
+});
+}
+
+/* USERS LIST */
+function openUsers(){
+
+show("usersScreen");
+
+onValue(ref(db,"users"),snap=>{
+let data=snap.val();
+let html="";
+
+/* GROUP */
+html+=`
+<div class="user" onclick="openChat('group')">
+<img src="https://cdn-icons-png.flaticon.com/512/1946/1946429.png">
+<b>Cviral Users Chat</b>
+</div>`;
+
+/* USERS */
+for(let u in data){
+if(u===myName) continue;
+
+let user=data[u];
+
+html+=`
+<div class="user" onclick="openChat('${u}')">
+<img src="${user.pic || 'https://via.placeholder.com/40'}">
+<div><b>${u}</b></div>
+</div>`;
+}
+
+users.innerHTML=html;
+});
+}
+
+/* CHAT ID */
+function chatId(a,b){
+return [a,b].sort().join("_");
+}
+
+/* OPEN CHAT */
+window.openChat=function(name){
+
+currentChat = name==="group" ? "group" : chatId(myName,name);
+
+show("chatScreen");
+
+header.innerHTML = `<b>Chatting with ${name==="group"?"Cviral Users Chat":name}</b>`;
+
+chatBox.innerHTML="";
+
+if(chatRef) off(chatRef);
+
+chatRef = ref(db,"chats/"+currentChat);
+
+/* LOAD MESSAGES */
+onValue(chatRef,snap=>{
+
+let data=snap.val();
+chatBox.innerHTML="";
+
+if(!data) return;
+
+let messages = Object.values(data).sort((a,b)=>a.time-b.time);
+
+messages.forEach(m=>{
+
+let div=document.createElement("div");
+div.classList.add("msg");
+
+if(m.user===myName) div.classList.add("me");
+
+let content="";
+
+if(m.text){
+content += `<div>${m.text}</div>`;
+}
+
+if(m.image){
+content += `<img src="${m.image}" style="max-width:100%;border-radius:10px;margin-top:5px;">`;
+}
+
+div.innerHTML=`
+${content}
+<div class="time">${new Date(m.time).toLocaleTimeString()}</div>
+`;
+
+chatBox.appendChild(div);
+});
+
+chatBox.scrollTop = chatBox.scrollHeight;
+});
+
+};
+
+/* BACK */
+window.goUsers=function(){
+if(chatRef) off(chatRef);
+chatRef=null;
+show("usersScreen");
+openUsers();
+};
+
+/* SEND MESSAGE + IMAGE */
+window.sendMsg=function(){
+
+let msg=document.getElementById("msgInput").value;
+let file=document.getElementById("imgInput").files[0];
+
+if(!msg && !file) return;
+
+document.getElementById("loading").style.display="block";
+
+let sendData={
+user:myName,
+text:msg||"",
+time:Date.now()
+};
+
+if(file){
+
+let reader=new FileReader();
+
+reader.onload=e=>{
+sendData.image = e.target.result;
+
+push(ref(db,"chats/"+currentChat),sendData);
+
+document.getElementById("loading").style.display="none";
+};
+
+reader.readAsDataURL(file);
+
+}else{
+
+push(ref(db,"chats/"+currentChat),sendData);
+document.getElementById("loading").style.display="none";
+}
+
+msgInput.value="";
+imgInput.value="";
+};
+
+/* PROFILE */
+window.openProfile=function(){
+show("profileScreen");
+document.getElementById("newName").value=myName;
+};
+
+/* SAVE PROFILE */
+window.saveProfile=function(){
+
+let newName=document.getElementById("newName").value;
+let file=document.getElementById("newPic").files[0];
+
+if(!newName) return;
+
+let reader=new FileReader();
+
+reader.onload=e=>{
+
+let newPic=e.target.result || myPic;
+
+/* delete old user */
+set(ref(db,"users/"+myName),null);
+
+myName=newName;
+myPic=newPic;
+
+localStorage.setItem("name",myName);
+localStorage.setItem("pic",myPic);
+
+saveUser();
+openUsers();
+};
+
+if(file) reader.readAsDataURL(file);
+else reader.onload({target:{result:myPic}});
+};
+
+</script>
+
+</body>
+</html>
