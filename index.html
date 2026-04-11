@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cviral Chat</title>
+
+  <style>
+    body { margin:0; font-family:Arial; background:#f0f2f5; }
+
+    .screen { display:none; padding:15px; }
+    .active { display:block; }
+
+    input, button {
+      width:90%; padding:10px; margin:5px;
+      border-radius:8px; border:1px solid #ccc;
+    }
+
+    button { background:#25D366; color:white; border:none; }
+
+    .user {
+      display:flex; align-items:center;
+      padding:10px; border-bottom:1px solid #eee;
+      cursor:pointer; background:white;
+    }
+
+    .user img {
+      width:40px; height:40px;
+      border-radius:50%; margin-right:10px;
+    }
+
+    #chatBox {
+      height:55vh;
+      overflow-y:auto;
+      background:#efeae2;
+      padding:10px;
+      border-radius:10px;
+    }
+
+    .msg {
+      background:white;
+      margin:6px;
+      padding:8px;
+      border-radius:10px;
+      max-width:75%;
+    }
+
+    .me {
+      background:#dcf8c6;
+      margin-left:auto;
+      text-align:right;
+    }
+
+    #header {
+      background:#075E54;
+      color:white;
+      padding:10px;
+      border-radius:10px;
+      margin-bottom:10px;
+    }
+
+    #typing { font-size:12px; color:gray; }
+  </style>
+</head>
+
+<body>
+
+<!-- REGISTER -->
+<div id="register" class="screen active">
+  <h2>Cviral</h2>
+  <input id="name" placeholder="Enter name">
+  <input type="file" id="pic">
+  <button onclick="register()">Enter</button>
+</div>
+
+<!-- USERS -->
+<div id="usersScreen" class="screen">
+  <h3>Users</h3>
+  <div id="users"></div>
+</div>
+
+<!-- CHAT -->
+<div id="chatScreen" class="screen">
+
+  <div id="header"></div>
+
+  <div id="chatBox"></div>
+
+  <div id="typing"></div>
+
+  <input id="msg" placeholder="Message..." oninput="typing(true)">
+  <input type="file" id="img">
+  <button onclick="sendMsg()">Send</button>
+  <button onclick="back()">⬅ Back</button>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
+import {
+  getDatabase, ref, set, push,
+  onValue, onChildAdded, update
+} from "https://www.gstatic.com/firebasejs/12.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAy-U5dpfgqnrTN9LKFJQjx1mbzcX37P64",
+  authDomain: "cviral-9cb43.firebaseapp.com",
+  databaseURL: "https://cviral-9cb43-default-rtdb.firebaseio.com",
+  projectId: "cviral-9cb43"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+let myName = localStorage.getItem("name") || "";
+let myPic = localStorage.getItem("pic") || "";
+let currentChat = "";
+let currentUser = "";
+let typingTimeout;
+
+/* AUTO LOGIN */
+window.onload = function(){
+  if(myName){
+    openUsers();
+    saveUser();
+  }
+};
+
+/* REGISTER */
+window.register = function(){
+  let name = document.getElementById("name").value;
+  let file = document.getElementById("pic").files[0];
+
+  if(!name) return;
+
+  let reader = new FileReader();
+  reader.onload = e=>{
+    myName = name;
+    myPic = e.target.result;
+
+    localStorage.setItem("name",myName);
+    localStorage.setItem("pic",myPic);
+
+    saveUser();
+    openUsers();
+  };
+
+  if(file) reader.readAsDataURL(file);
+  else {
+    myName = name;
+    myPic = "";
+    saveUser();
+    openUsers();
+  }
+};
+
+/* SAVE USER */
+function saveUser(){
+  set(ref(db,"users/"+myName),{
+    name:myName,
+    pic:myPic,
+    online:true,
+    lastSeen:Date.now(),
+    typing:false
+  });
+}
+
+/* SCREEN SWITCH */
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function openUsers(){
+  show("usersScreen");
+  loadUsers();
+}
+
+/* USERS */
+function loadUsers(){
+  onValue(ref(db,"users"),snap=>{
+    let data=snap.val();
+    let html="";
+
+    // GROUP TOP
+    html += `
+      <div class="user" onclick="openChat('group')">
+        <img src="https://cdn-icons-png.flaticon.com/512/1946/1946429.png">
+        <div>
+          <b>Cviral Users Chat</b><br>
+          <small>Group Chat</small>
+        </div>
+      </div>
+    `;
+
+    for(let u in data){
+      if(u===myName) continue;
+
+      let user=data[u];
+
+      html += `
+        <div class="user" onclick="openChat('${u}')">
+          <img src="${user.pic || 'https://via.placeholder.com/40'}">
+          <div>
+            <b>${u}</b><br>
+            <small>${user.online ? "🟢 online" : "last seen"}</small>
+          </div>
+        </div>
+      `;
+    }
+
+    users.innerHTML=html;
+  });
+}
+
+/* CHAT ID */
+function chatId(a,b){
+  return [a,b].sort().join("_");
+}
+
+/* OPEN CHAT */
+window.openChat=function(name){
+
+  currentUser = name;
+
+  currentChat = name==="group"
+    ? "group"
+    : chatId(myName,name);
+
+  show("chatScreen");
+
+  document.getElementById("header").innerHTML =
+    `<b>Chatting with ${name==="group" ? "Cviral Users Chat" : name}</b>`;
+
+  chatBox.innerHTML="";
+  listenMessages();
+  listenTyping();
+};
+
+/* BACK */
+window.back=function(){
+  openUsers();
+};
+
+/* SEND */
+window.sendMsg=function(){
+
+  let msg = document.getElementById("msg").value;
+  let file = document.getElementById("img").files[0];
+
+  if(!msg && !file) return;
+
+  if(file){
+    let reader=new FileReader();
+    reader.onload=e=>{
+      pushMsg(msg,e.target.result);
+    };
+    reader.readAsDataURL(file);
+  } else pushMsg(msg,null);
+
+  msg.value="";
+  typing(false);
+};
+
+function pushMsg(text,img){
+  push(ref(db,"chats/"+currentChat),{
+    user:myName,
+    text:text || "",
+    img:img || "",
+    time:Date.now()
+  });
+}
+
+/* LISTEN */
+function listenMessages(){
+  onChildAdded(ref(db,"chats/"+currentChat),snap=>{
+    let m=snap.val();
+
+    let div=document.createElement("div");
+    div.classList.add("msg");
+
+    if(m.user===myName) div.classList.add("me");
+
+    div.innerHTML=`
+      <b>${m.user}</b><br>
+      ${m.text || ""}<br>
+      ${m.img ? `<img src="${m.img}" style="width:120px">` : ""}
+      <small>${new Date(m.time).toLocaleTimeString()}</small>
+    `;
+
+    chatBox.appendChild(div);
+  });
+}
+
+/* TYPING */
+window.typing=function(state){
+
+  update(ref(db,"users/"+myName),{typing:state});
+
+  clearTimeout(typingTimeout);
+  typingTimeout=setTimeout(()=>{
+    update(ref(db,"users/"+myName),{typing:false});
+  },2000);
+};
+
+function listenTyping(){
+  onValue(ref(db,"users/"+currentUser),snap=>{
+    let u=snap.val();
+    if(u && u.typing){
+      typing.innerText = u.name + " is typing...";
+    } else {
+      typing.innerText="";
+    }
+  });
+}
+
+/* ONLINE SYSTEM */
+setInterval(()=>{
+  if(!myName) return;
+
+  update(ref(db,"users/"+myName),{
+    online:true,
+    lastSeen:Date.now()
+  });
+},5000);
+
+window.addEventListener("beforeunload",()=>{
+  update(ref(db,"users/"+myName),{
+    online:false,
+    lastSeen:Date.now()
+  });
+});
+
+</script>
+
+</body>
+</html>
