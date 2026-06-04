@@ -3,11 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Chat Void — Full WhatsApp Clone | Status • Online • Typing • Groups</title>
+    <title>Chat Void — Complete Messenger | Status • Online • Typing • Groups</title>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
             background: #0a0f12;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -15,6 +20,7 @@
             overflow: hidden;
             color: #e9edef;
         }
+
         .login-screen {
             position: fixed;
             inset: 0;
@@ -34,8 +40,8 @@
         }
         .login-card h2 {
             background: linear-gradient(135deg, #25D366, #00a884);
-            background-clip: text;
             -webkit-background-clip: text;
+            background-clip: text;
             color: transparent;
             margin-bottom: 20px;
         }
@@ -48,6 +54,7 @@
             color: white;
             margin-bottom: 16px;
             font-size: 16px;
+            outline: none;
         }
         .login-card button {
             width: 100%;
@@ -58,9 +65,15 @@
             font-weight: bold;
             cursor: pointer;
             font-size: 16px;
+            color: #111b21;
         }
         .hidden { display: none !important; }
-        .app-container { display: flex; height: 100vh; width: 100%; }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+        }
         .sidebar {
             width: 320px;
             background: #111b21;
@@ -88,9 +101,18 @@
             cursor: pointer;
             overflow: hidden;
         }
-        .profile-pic img { width: 100%; height: 100%; object-fit: cover; }
-        .user-details { flex: 1; }
-        .user-name { font-weight: bold; font-size: 18px; }
+        .profile-pic img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .user-details {
+            flex: 1;
+        }
+        .user-name {
+            font-weight: bold;
+            font-size: 18px;
+        }
         .icon-btn {
             background: #2a3942;
             border: none;
@@ -99,8 +121,12 @@
             height: 36px;
             border-radius: 50%;
             cursor: pointer;
+            font-size: 1.2rem;
         }
-        .tabs { display: flex; background: #1e2a32; }
+        .tabs {
+            display: flex;
+            background: #1e2a32;
+        }
         .tab {
             flex: 1;
             text-align: center;
@@ -109,7 +135,10 @@
             color: #8696a1;
             border-bottom: 2px solid transparent;
         }
-        .tab.active { color: #25D366; border-bottom-color: #25D366; }
+        .tab.active {
+            color: #25D366;
+            border-bottom-color: #25D366;
+        }
         .chats-list, .friends-list, .status-list {
             flex: 1;
             overflow-y: auto;
@@ -121,10 +150,15 @@
             gap: 12px;
             padding: 12px 16px;
             cursor: pointer;
+            transition: 0.1s;
             border-bottom: 1px solid #2a3942;
         }
-        .chat-item:hover, .friend-item:hover { background: #2a3942; }
-        .chat-item.active { background: #2a3942; }
+        .chat-item:hover, .friend-item:hover {
+            background: #2a3942;
+        }
+        .chat-item.active {
+            background: #2a3942;
+        }
         .avatar {
             width: 48px;
             height: 48px;
@@ -147,9 +181,19 @@
             border-radius: 50%;
             border: 2px solid #111b21;
         }
-        .info { flex: 1; }
-        .name { font-weight: 600; display: flex; align-items: center; gap: 6px; }
-        .preview { font-size: 12px; color: #8696a1; }
+        .info {
+            flex: 1;
+        }
+        .name {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .preview {
+            font-size: 12px;
+            color: #8696a1;
+        }
         .main-chat {
             flex: 1;
             display: flex;
@@ -164,8 +208,20 @@
             align-items: center;
             border-bottom: 1px solid #2a3942;
         }
-        .chat-contact { display: flex; align-items: center; gap: 12px; }
-        .chat-typing { font-size: 11px; color: #25D366; margin-top: 2px; }
+        .chat-contact {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .chat-contact .name {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .chat-typing {
+            font-size: 11px;
+            color: #25D366;
+            margin-top: 2px;
+        }
         .messages-area {
             flex: 1;
             overflow-y: auto;
@@ -191,10 +247,30 @@
             align-self: flex-start;
             border-bottom-left-radius: 4px;
         }
-        .msg-sender { font-size: 11px; font-weight: bold; color: #25D366; margin-bottom: 4px; }
-        .msg-meta { font-size: 10px; color: #8696a1; margin-top: 5px; display: flex; gap: 10px; }
-        .delete-msg { cursor: pointer; color: #ff8888; }
-        .message-image { max-width: 200px; max-height: 200px; border-radius: 12px; margin-top: 5px; cursor: pointer; }
+        .msg-sender {
+            font-size: 11px;
+            font-weight: bold;
+            color: #25D366;
+            margin-bottom: 4px;
+        }
+        .msg-meta {
+            font-size: 10px;
+            color: #8696a1;
+            margin-top: 5px;
+            display: flex;
+            gap: 10px;
+        }
+        .delete-msg {
+            cursor: pointer;
+            color: #ff8888;
+        }
+        .message-image {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 12px;
+            margin-top: 5px;
+            cursor: pointer;
+        }
         .input-area {
             padding: 12px 16px;
             background: #111b21;
@@ -227,19 +303,56 @@
             background: #1e2a32;
             border-radius: 28px;
             width: 360px;
+            max-width: 90%;
             padding: 20px;
             z-index: 300;
             display: none;
             flex-direction: column;
             gap: 12px;
+            border: 1px solid #2a3942;
         }
-        .modal.show { display: flex; }
-        .modal button { background: #25D366; border: none; padding: 10px; border-radius: 28px; cursor: pointer; }
-        .status-viewer { text-align: center; }
-        .status-viewer img { max-width: 100%; border-radius: 20px; margin: 10px 0; }
-        .views-list { font-size: 12px; max-height: 150px; overflow-y: auto; margin-top: 10px; background: #111b21; padding: 8px; border-radius: 16px; }
-        .credit-top { text-align: center; padding: 8px; font-size: 11px; color: #8696a1; border-top: 1px solid #2a3942; }
-        .friend-checkbox { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+        .modal.show {
+            display: flex;
+        }
+        .modal button {
+            background: #25D366;
+            border: none;
+            padding: 10px;
+            border-radius: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .status-viewer {
+            text-align: center;
+        }
+        .status-viewer img {
+            max-width: 100%;
+            border-radius: 20px;
+            margin: 10px 0;
+        }
+        .views-list {
+            font-size: 12px;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-top: 10px;
+            background: #111b21;
+            padding: 8px;
+            border-radius: 16px;
+        }
+        .credit-top {
+            text-align: center;
+            padding: 8px;
+            font-size: 11px;
+            background: #0a0f12;
+            color: #8696a1;
+            border-top: 1px solid #2a3942;
+        }
+        .friend-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 6px 0;
+        }
         .loading-bar {
             position: fixed;
             top: 0;
@@ -248,7 +361,7 @@
             background: #25D366;
             width: 0%;
             z-index: 2000;
-            transition: width 0.3s;
+            transition: width 0.3s ease;
         }
     </style>
 </head>
@@ -258,9 +371,9 @@
 <div id="loginScreen" class="login-screen">
     <div class="login-card">
         <h2>⚡ CHAT VOID</h2>
-        <input type="text" id="loginUsername" placeholder="Enter username">
+        <input type="text" id="loginUsername" placeholder="Enter username" autocomplete="off">
         <button id="loginBtn">Enter Void</button>
-        <div style="margin-top:16px; font-size:11px; color:#8696a1;">by <strong>Gentle Tech</strong> 🤝 <strong>Tosin</strong></div>
+        <div style="margin-top: 16px; font-size: 11px; color: #8696a1;">by <strong>Gentle Tech</strong> 🤝 <strong>Tosin</strong></div>
     </div>
 </div>
 
@@ -274,7 +387,7 @@
                 </div>
                 <div class="user-details">
                     <div class="user-name" id="sidebarUsername">User</div>
-                    <div style="font-size:11px; color:#8696a1;"><span style="display:inline-block; width:8px; height:8px; background:#25D366; border-radius:50%;"></span> Online</div>
+                    <div style="font-size: 11px; color: #8696a1;"><span style="display:inline-block; width:8px; height:8px; background:#25D366; border-radius:50%;"></span> Online</div>
                 </div>
                 <button id="settingsIcon" class="icon-btn">⚙️</button>
             </div>
@@ -334,8 +447,8 @@
 <input type="file" id="chatPhotoInput" accept="image/*" style="display:none;">
 
 <script>
-    // Firebase Config
-    const firebaseConfig = {
+    // Firebase configuration - YOUR DATA
+    var firebaseConfig = {
         apiKey: "AIzaSyA02pkjvcu0vImy1BkCEcdIXpGO0HeZBdw",
         authDomain: "chat-void-bytosin.firebaseapp.com",
         databaseURL: "https://chat-void-bytosin-default-rtdb.firebaseio.com",
@@ -344,124 +457,193 @@
         messagingSenderId: "236390918443",
         appId: "1:236390918443:web:4f927790900916aa5bbd6e"
     };
+    
     firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+    var database = firebase.database();
 
-    // Global State
-    let currentUser = null;
-    let currentChatId = "global_announce";
-    let friendsList = [];
-    let pendingRequests = [];
-    let typingTimeout = null;
-    let messageListener = null;
+    // Global variables
+    var currentUser = null;
+    var currentChatId = "global_announce";
+    var friendsList = [];
+    var pendingRequests = [];
+    var typingTimeout = null;
+    var activeMessageListener = null;
 
-    // DOM
-    const loginScreen = document.getElementById('loginScreen');
-    const appDiv = document.getElementById('app');
-    const loginBtn = document.getElementById('loginBtn');
-    const loginUsername = document.getElementById('loginUsername');
-    const sidebarUsername = document.getElementById('sidebarUsername');
-    const messagesArea = document.getElementById('messagesArea');
-    const messageInput = document.getElementById('messageInput');
-    const sendBtn = document.getElementById('sendBtn');
-    const chatHeaderName = document.getElementById('chatHeaderName');
-    const typingStatus = document.getElementById('typingStatus');
-    const photoBtn = document.getElementById('photoBtn');
-    const chatPhotoInput = document.getElementById('chatPhotoInput');
+    // DOM elements
+    var loginScreen = document.getElementById('loginScreen');
+    var appDiv = document.getElementById('app');
+    var loginBtn = document.getElementById('loginBtn');
+    var loginUsername = document.getElementById('loginUsername');
+    var sidebarUsername = document.getElementById('sidebarUsername');
+    var messagesArea = document.getElementById('messagesArea');
+    var messageInput = document.getElementById('messageInput');
+    var sendBtn = document.getElementById('sendBtn');
+    var chatHeaderName = document.getElementById('chatHeaderName');
+    var typingStatus = document.getElementById('typingStatus');
+    var photoBtn = document.getElementById('photoBtn');
+    var chatPhotoInput = document.getElementById('chatPhotoInput');
 
-    function showLoading() { document.getElementById('loadingBar').style.width = '60%'; }
-    function hideLoading() { document.getElementById('loadingBar').style.width = '100%'; setTimeout(() => { document.getElementById('loadingBar').style.width = '0%'; }, 300); }
-    function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;'); }
+    function showLoading() {
+        document.getElementById('loadingBar').style.width = '60%';
+    }
+    
+    function hideLoading() {
+        document.getElementById('loadingBar').style.width = '100%';
+        setTimeout(function() {
+            document.getElementById('loadingBar').style.width = '0%';
+        }, 300);
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
 
     // Online presence
     function setupPresence() {
-        const ref = db.ref('status/' + currentUser);
-        ref.onDisconnect().set({ online: false, lastSeen: Date.now() });
-        ref.set({ online: true, lastSeen: Date.now() });
+        var statusRef = database.ref('status/' + currentUser);
+        statusRef.onDisconnect().set({ online: false, lastSeen: Date.now() });
+        statusRef.set({ online: true, lastSeen: Date.now() });
     }
 
     // Typing indicator
     function listenTyping(chatId) {
-        const ref = db.ref('typing/' + chatId);
-        ref.off();
-        ref.on('value', (snap) => {
+        var typingRef = database.ref('typing/' + chatId);
+        typingRef.off();
+        typingRef.on('value', function(snap) {
             if (!currentChatId || chatId !== currentChatId) return;
-            const data = snap.val() || {};
-            let typingUser = null;
-            for (let u in data) if (u !== currentUser && data[u] === true) { typingUser = u; break; }
+            var data = snap.val() || {};
+            var typingUser = null;
+            for (var u in data) {
+                if (u !== currentUser && data[u] === true) {
+                    typingUser = u;
+                    break;
+                }
+            }
             typingStatus.innerText = typingUser ? typingUser + ' is typing...' : '';
         });
     }
+    
     function emitTyping() {
         if (!currentChatId) return;
-        const ref = db.ref('typing/' + currentChatId + '/' + currentUser);
-        ref.set(true);
+        var typingRef = database.ref('typing/' + currentChatId + '/' + currentUser);
+        typingRef.set(true);
         if (typingTimeout) clearTimeout(typingTimeout);
-        typingTimeout = setTimeout(() => ref.remove(), 1500);
+        typingTimeout = setTimeout(function() {
+            typingRef.remove();
+        }, 1500);
     }
 
     // Load messages
     function loadMessages(chatId) {
-        if (messageListener) messageListener.off();
+        if (activeMessageListener) {
+            activeMessageListener.off();
+        }
         messagesArea.innerHTML = '<div style="text-align:center; color:#8696a1;">Loading messages...</div>';
-        const ref = db.ref('messages/' + chatId);
-        ref.once('value', () => hideLoading());
-        ref.on('child_added', (snap) => {
-            const msg = snap.val();
-            if (document.getElementById('msg-' + snap.key)) return;
-            const isSent = msg.sender === currentUser;
-            const div = document.createElement('div');
+        
+        var msgRef = database.ref('messages/' + chatId);
+        
+        msgRef.once('value', function() {
+            hideLoading();
+        });
+        
+        msgRef.on('child_added', function(snapshot) {
+            var msg = snapshot.val();
+            if (document.getElementById('msg-' + snapshot.key)) return;
+            
+            var isSent = (msg.sender === currentUser);
+            var div = document.createElement('div');
             div.className = 'message ' + (isSent ? 'sent' : 'received');
-            div.id = 'msg-' + snap.key;
-            let media = '';
-            if (msg.image) media = `<div><img src="${msg.image}" class="message-image" onclick="window.open(this.src)"></div>`;
-            div.innerHTML = (!isSent ? `<div class="msg-sender">${escapeHtml(msg.sender)}</div>` : '') +
-                `<div>${escapeHtml(msg.text || '')}</div>${media}` +
-                `<div class="msg-meta"><span>${msg.time || new Date().toLocaleTimeString()}</span>${isSent ? `<span class="delete-msg" data-id="${snap.key}" data-chat="${chatId}"> Delete</span>` : ''}</div>`;
+            div.id = 'msg-' + snapshot.key;
+            
+            var mediaHtml = '';
+            if (msg.image) {
+                mediaHtml = '<div><img src="' + msg.image + '" class="message-image" onclick="window.open(this.src)"></div>';
+            }
+            
+            var deleteHtml = '';
+            if (isSent) {
+                deleteHtml = '<span class="delete-msg" data-id="' + snapshot.key + '" data-chat="' + chatId + '"> Delete</span>';
+            }
+            
+            div.innerHTML = (!isSent ? '<div class="msg-sender">' + escapeHtml(msg.sender) + '</div>' : '') +
+                '<div>' + escapeHtml(msg.text || '') + '</div>' + mediaHtml +
+                '<div class="msg-meta"><span>' + (msg.time || new Date().toLocaleTimeString()) + '</span>' + deleteHtml + '</div>';
+            
             messagesArea.appendChild(div);
             messagesArea.scrollTop = messagesArea.scrollHeight;
-            if (isSent) div.querySelector('.delete-msg')?.addEventListener('click', (e) => db.ref(`messages/${chatId}/${snap.key}`).remove());
+            
+            if (isSent) {
+                var deleteBtn = div.querySelector('.delete-msg');
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', function(e) {
+                        var mid = this.getAttribute('data-id');
+                        var cid = this.getAttribute('data-chat');
+                        database.ref('messages/' + cid + '/' + mid).remove();
+                    });
+                }
+            }
         });
-        ref.on('child_removed', (snap) => document.getElementById('msg-' + snap.key)?.remove());
-        messageListener = ref;
+        
+        msgRef.on('child_removed', function(snapshot) {
+            var el = document.getElementById('msg-' + snapshot.key);
+            if (el) el.remove();
+        });
+        
+        activeMessageListener = msgRef;
         listenTyping(chatId);
     }
 
     function sendMessage() {
-        const text = messageInput.value.trim();
-        if (!text && !currentChatId) return;
-        db.ref('messages/' + currentChatId).push({
+        var text = messageInput.value.trim();
+        if (!text) return;
+        
+        database.ref('messages/' + currentChatId).push({
             sender: currentUser,
             text: text,
             time: new Date().toLocaleTimeString(),
             timestamp: Date.now()
         });
         messageInput.value = '';
+        messageInput.focus();
     }
 
     function sendPhoto(file) {
-        const reader = new FileReader();
-        reader.onload = (e) => db.ref('messages/' + currentChatId).push({
-            sender: currentUser,
-            image: e.target.result,
-            time: new Date().toLocaleTimeString(),
-            timestamp: Date.now()
-        });
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            database.ref('messages/' + currentChatId).push({
+                sender: currentUser,
+                image: e.target.result,
+                time: new Date().toLocaleTimeString(),
+                timestamp: Date.now()
+            });
+        };
         reader.readAsDataURL(file);
     }
 
     // Load user data
     function loadUserData() {
         showLoading();
-        db.ref('users/' + currentUser).once('value', (snap) => {
-            const data = snap.val() || {};
+        var userRef = database.ref('users/' + currentUser);
+        userRef.once('value', function(snapshot) {
+            var data = snapshot.val() || {};
             friendsList = data.friends ? Object.keys(data.friends) : [];
             pendingRequests = data.incomingRequests ? Object.keys(data.incomingRequests) : [];
+            
+            // Profile picture
             if (data.profilePicture) {
-                document.getElementById('avatarImg').src = data.profilePicture;
-                document.getElementById('avatarImg').style.display = 'block';
-                document.getElementById('avatarEmoji').style.display = 'none';
+                var avatarImg = document.getElementById('avatarImg');
+                var avatarEmoji = document.getElementById('avatarEmoji');
+                avatarImg.src = data.profilePicture;
+                avatarImg.style.display = 'block';
+                avatarEmoji.style.display = 'none';
             }
+            
             renderChatsList();
             renderFriendsPanel();
             renderStatusList();
@@ -470,159 +652,291 @@
     }
 
     function renderChatsList() {
-        const panel = document.getElementById('chatsPanel');
+        var panel = document.getElementById('chatsPanel');
         panel.innerHTML = '';
+        
         // Global chat
-        const global = document.createElement('div');
-        global.className = 'chat-item' + (currentChatId === 'global_announce' ? ' active' : '');
-        global.innerHTML = '<div class="avatar">🌍</div><div class="info"><div class="name">Global Chat</div><div class="preview">Everyone can message</div></div>';
-        global.onclick = () => { currentChatId = 'global_announce'; chatHeaderName.innerText = 'Global Chat'; document.getElementById('chatAvatar').innerHTML = '🌍'; loadMessages('global_announce'); highlightActive(); };
-        panel.appendChild(global);
-        // Private chats
-        friendsList.forEach(friend => {
-            const roomId = 'private_' + [currentUser, friend].sort().join('_');
-            const div = document.createElement('div');
-            div.className = 'chat-item' + (currentChatId === roomId ? ' active' : '');
-            div.innerHTML = `<div class="avatar" id="online-avatar-${friend}">👤<span class="online-green" style="display:none;"></span></div><div class="info"><div class="name">${escapeHtml(friend)}</div><div class="preview">Private chat</div></div>`;
-            div.onclick = () => { currentChatId = roomId; chatHeaderName.innerText = friend; document.getElementById('chatAvatar').innerHTML = '👤'; loadMessages(roomId); highlightActive(); };
+        var globalDiv = document.createElement('div');
+        globalDiv.className = 'chat-item';
+        if (currentChatId === 'global_announce') globalDiv.classList.add('active');
+        globalDiv.innerHTML = '<div class="avatar">🌍</div><div class="info"><div class="name">Global Chat</div><div class="preview">Everyone can message</div></div>';
+        globalDiv.onclick = function() {
+            currentChatId = 'global_announce';
+            chatHeaderName.innerText = 'Global Chat';
+            document.getElementById('chatAvatar').innerHTML = '🌍';
+            loadMessages('global_announce');
+            highlightActiveChat();
+        };
+        panel.appendChild(globalDiv);
+        
+        // Private chats with friends
+        for (var i = 0; i < friendsList.length; i++) {
+            var friend = friendsList[i];
+            var roomId = 'private_' + [currentUser, friend].sort().join('_');
+            var div = document.createElement('div');
+            div.className = 'chat-item';
+            if (currentChatId === roomId) div.classList.add('active');
+            div.setAttribute('data-friend', friend);
+            div.innerHTML = '<div class="avatar" id="onlineAvatar-' + friend + '">👤<span class="online-green" style="display:none;"></span></div><div class="info"><div class="name">' + escapeHtml(friend) + '</div><div class="preview">Private chat</div></div>';
+            
+            div.onclick = (function(f, r) {
+                return function() {
+                    currentChatId = r;
+                    chatHeaderName.innerText = f;
+                    document.getElementById('chatAvatar').innerHTML = '👤';
+                    loadMessages(r);
+                    highlightActiveChat();
+                };
+            })(friend, roomId);
             panel.appendChild(div);
-            // Online status for this friend
-            db.ref('status/' + friend).on('value', (s) => {
-                const isOnline = s.val()?.online === true;
-                const dot = document.querySelector(`#online-avatar-${friend} .online-green`);
-                if (dot) dot.style.display = isOnline ? 'block' : 'none';
-            });
-            // Profile pic
-            db.ref('users/' + friend + '/profilePicture').once('value', (s) => {
-                const avatarDiv = document.getElementById('online-avatar-' + friend);
-                if (s.val()) avatarDiv.innerHTML = `<img src="${s.val()}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;"><span class="online-green" style="display:none;"></span>`;
-            });
-        });
+            
+            // Online status
+            (function(friendName, divElement) {
+                database.ref('status/' + friendName).on('value', function(s) {
+                    var isOnline = s.val() && s.val().online === true;
+                    var dot = divElement.querySelector('.online-green');
+                    if (dot) dot.style.display = isOnline ? 'block' : 'none';
+                });
+                
+                database.ref('users/' + friendName + '/profilePicture').once('value', function(s) {
+                    var avatarDiv = divElement.querySelector('.avatar');
+                    if (s.val()) {
+                        avatarDiv.innerHTML = '<img src="' + s.val() + '" style="width:100%; height:100%; border-radius:50%; object-fit:cover;"><span class="online-green" style="display:none;"></span>';
+                    }
+                });
+            })(friend, div);
+        }
     }
 
-    function highlightActive() {
-        document.querySelectorAll('.chat-item').forEach(el => el.classList.remove('active'));
+    function highlightActiveChat() {
+        var items = document.querySelectorAll('.chat-item');
+        for (var i = 0; i < items.length; i++) {
+            items[i].classList.remove('active');
+        }
     }
 
     function renderFriendsPanel() {
-        const panel = document.getElementById('friendsPanel');
+        var panel = document.getElementById('friendsPanel');
         panel.innerHTML = '';
-        if (pendingRequests.length) {
-            const header = document.createElement('div'); header.innerText = '📨 Friend Requests'; header.style.padding = '12px 16px'; header.style.fontWeight = 'bold';
-            panel.appendChild(header);
-            pendingRequests.forEach(req => {
-                const div = document.createElement('div'); div.className = 'friend-item';
-                div.innerHTML = `<div class="avatar">👤</div><div class="info"><div class="name">${escapeHtml(req)}</div></div><div><button class="acceptReq" data-user="${req}" style="background:#25D366; padding:6px 12px; border-radius:20px; margin-right:6px;">Accept</button><button class="declineReq" data-user="${req}" style="background:#3e4e5a; padding:6px 12px; border-radius:20px;">Decline</button></div>`;
-                panel.appendChild(div);
-            });
-            document.querySelectorAll('.acceptReq').forEach(btn => btn.onclick = () => acceptFriendRequest(btn.dataset.user));
-            document.querySelectorAll('.declineReq').forEach(btn => btn.onclick = () => declineRequest(btn.dataset.user));
-        }
-        const header = document.createElement('div'); header.innerText = '👫 Your Friends'; header.style.padding = '12px 16px'; header.style.fontWeight = 'bold';
-        panel.appendChild(header);
-        friendsList.forEach(friend => {
-            const div = document.createElement('div'); div.className = 'friend-item';
-            div.innerHTML = `<div class="avatar" id="favatar-${friend}">👤</div><div class="info"><div class="name">${escapeHtml(friend)} <span id="online-${friend}" style="font-size:10px;"></span></div></div>`;
-            div.onclick = () => {
-                const roomId = 'private_' + [currentUser, friend].sort().join('_');
-                currentChatId = roomId; chatHeaderName.innerText = friend; document.getElementById('chatAvatar').innerHTML = '👤'; loadMessages(roomId);
-                document.querySelector('.tab[data-tab="chats"]').click();
-            };
-            panel.appendChild(div);
-            db.ref('status/' + friend).on('value', (s) => {
-                const span = document.getElementById('online-' + friend);
-                if (span) span.innerText = s.val()?.online ? '🟢' : '⚫';
-            });
-            db.ref('users/' + friend + '/profilePicture').once('value', (s) => {
-                const avatarDiv = document.getElementById('favatar-' + friend);
-                if (s.val()) avatarDiv.innerHTML = `<img src="${s.val()}" style="width:48px; height:48px; border-radius:50%; object-fit:cover;">`;
-            });
-        });
-        const addDiv = document.createElement('div'); addDiv.style.padding = '16px';
-        addDiv.innerHTML = `<input id="addFriendInput" placeholder="Username" style="width:70%; background:#2a3942; padding:8px; border-radius:28px; border:none;"><button id="sendRequestBtn" style="background:#25D366; margin-left:8px; padding:8px 16px; border:none; border-radius:28px;">Add</button>`;
-        panel.appendChild(addDiv);
-        document.getElementById('sendRequestBtn')?.addEventListener('click', () => {
-            const target = document.getElementById('addFriendInput').value.trim();
-            if (target && target !== currentUser) {
-                db.ref('users/' + target + '/incomingRequests/' + currentUser).set(true);
-                alert('Request sent to ' + target);
-                document.getElementById('addFriendInput').value = '';
+        
+        // Pending requests
+        if (pendingRequests.length > 0) {
+            var reqHeader = document.createElement('div');
+            reqHeader.innerText = '📨 Friend Requests';
+            reqHeader.style.padding = '12px 16px';
+            reqHeader.style.fontWeight = 'bold';
+            panel.appendChild(reqHeader);
+            
+            for (var r = 0; r < pendingRequests.length; r++) {
+                var req = pendingRequests[r];
+                var reqDiv = document.createElement('div');
+                reqDiv.className = 'friend-item';
+                reqDiv.innerHTML = '<div class="avatar">👤</div><div class="info"><div class="name">' + escapeHtml(req) + '</div></div><div><button class="acceptReq" data-user="' + req + '" style="background:#25D366; padding:6px 12px; border-radius:20px; margin-right:6px;">Accept</button><button class="declineReq" data-user="' + req + '" style="background:#3e4e5a; padding:6px 12px; border-radius:20px;">Decline</button></div>';
+                panel.appendChild(reqDiv);
             }
-        });
+            
+            var acceptBtns = document.querySelectorAll('.acceptReq');
+            for (var a = 0; a < acceptBtns.length; a++) {
+                acceptBtns[a].onclick = function() { acceptFriendRequest(this.getAttribute('data-user')); };
+            }
+            var declineBtns = document.querySelectorAll('.declineReq');
+            for (var d = 0; d < declineBtns.length; d++) {
+                declineBtns[d].onclick = function() { declineRequest(this.getAttribute('data-user')); };
+            }
+        }
+        
+        // Friends list
+        var friendsHeader = document.createElement('div');
+        friendsHeader.innerText = '👫 Your Friends';
+        friendsHeader.style.padding = '12px 16px';
+        friendsHeader.style.fontWeight = 'bold';
+        panel.appendChild(friendsHeader);
+        
+        for (var f = 0; f < friendsList.length; f++) {
+            var friend = friendsList[f];
+            var friendDiv = document.createElement('div');
+            friendDiv.className = 'friend-item';
+            friendDiv.innerHTML = '<div class="avatar" id="favatar-' + friend + '">👤</div><div class="info"><div class="name">' + escapeHtml(friend) + ' <span id="onlineInd-' + friend + '" style="font-size:10px;"></span></div></div>';
+            
+            friendDiv.onclick = (function(fr) {
+                return function() {
+                    var roomId = 'private_' + [currentUser, fr].sort().join('_');
+                    currentChatId = roomId;
+                    chatHeaderName.innerText = fr;
+                    document.getElementById('chatAvatar').innerHTML = '👤';
+                    loadMessages(roomId);
+                    document.querySelector('.tab[data-tab="chats"]').click();
+                };
+            })(friend);
+            panel.appendChild(friendDiv);
+            
+            // Online status for friend
+            (function(friendName) {
+                database.ref('status/' + friendName).on('value', function(s) {
+                    var span = document.getElementById('onlineInd-' + friendName);
+                    if (span) span.innerText = (s.val() && s.val().online) ? '🟢' : '⚫';
+                });
+                database.ref('users/' + friendName + '/profilePicture').once('value', function(s) {
+                    var avatarDiv = document.getElementById('favatar-' + friendName);
+                    if (s.val()) {
+                        avatarDiv.innerHTML = '<img src="' + s.val() + '" style="width:48px; height:48px; border-radius:50%; object-fit:cover;">';
+                    }
+                });
+            })(friend);
+        }
+        
+        // Add friend input
+        var addDiv = document.createElement('div');
+        addDiv.style.padding = '16px';
+        addDiv.innerHTML = '<input id="addFriendInput" placeholder="Username to add" style="width:70%; background:#2a3942; padding:8px; border-radius:28px; border:none; color:white;"><button id="sendRequestBtn" style="background:#25D366; margin-left:8px; padding:8px 16px; border:none; border-radius:28px;">Add</button>';
+        panel.appendChild(addDiv);
+        
+        var sendReqBtn = document.getElementById('sendRequestBtn');
+        if (sendReqBtn) {
+            sendReqBtn.onclick = function() {
+                var target = document.getElementById('addFriendInput').value.trim();
+                if (target && target !== currentUser) {
+                    database.ref('users/' + target + '/incomingRequests/' + currentUser).set(true);
+                    alert('Friend request sent to ' + target);
+                    document.getElementById('addFriendInput').value = '';
+                }
+            };
+        }
     }
 
-    function acceptFriendRequest(from) {
-        db.ref('users/' + currentUser + '/friends/' + from).set(true);
-        db.ref('users/' + from + '/friends/' + currentUser).set(true);
-        db.ref('users/' + currentUser + '/incomingRequests/' + from).remove();
-        setTimeout(() => loadUserData(), 500);
-        alert('Now friends with ' + from);
+    function acceptFriendRequest(fromUser) {
+        database.ref('users/' + currentUser + '/friends/' + fromUser).set(true);
+        database.ref('users/' + fromUser + '/friends/' + currentUser).set(true);
+        database.ref('users/' + currentUser + '/incomingRequests/' + fromUser).remove();
+        setTimeout(function() { loadUserData(); }, 500);
+        alert('You are now friends with ' + fromUser);
     }
-    function declineRequest(from) { db.ref('users/' + currentUser + '/incomingRequests/' + from).remove(); loadUserData(); }
+    
+    function declineRequest(fromUser) {
+        database.ref('users/' + currentUser + '/incomingRequests/' + fromUser).remove();
+        loadUserData();
+    }
 
-    // STATUS with 24-hour expiry and view tracking
+    // Status with 24-hour expiry
     function renderStatusList() {
-        const panel = document.getElementById('statusPanel');
+        var panel = document.getElementById('statusPanel');
         panel.innerHTML = '<div style="padding:12px"><button id="addStatusBtn" style="background:#25D366; width:100%; padding:10px; border:none; border-radius:28px;">➕ Add Status</button></div><div id="statusFeed"></div>';
-        document.getElementById('addStatusBtn')?.onclick = () => document.getElementById('statusModal').classList.add('show');
-        const feed = document.getElementById('statusFeed');
-        db.ref('statuses').on('value', (snap) => {
+        
+        var addBtn = document.getElementById('addStatusBtn');
+        if (addBtn) {
+            addBtn.onclick = function() {
+                document.getElementById('statusModal').classList.add('show');
+            };
+        }
+        
+        var feed = document.getElementById('statusFeed');
+        database.ref('statuses').off();
+        database.ref('statuses').on('value', function(snap) {
             feed.innerHTML = '';
-            const all = snap.val() || {};
-            const now = Date.now();
-            const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
-            for (let user in all) {
-                if (user === currentUser || !friendsList.includes(user)) continue;
-                const userStatuses = all[user];
-                let latest = null;
-                for (let sid in userStatuses) {
-                    const status = userStatuses[sid];
-                    // Only show statuses from last 24 hours
+            var all = snap.val() || {};
+            var now = Date.now();
+            var TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
+            
+            for (var user in all) {
+                if (user === currentUser) continue;
+                if (friendsList.indexOf(user) === -1) continue;
+                
+                var userStatuses = all[user];
+                var latest = null;
+                for (var sid in userStatuses) {
+                    var status = userStatuses[sid];
                     if (now - status.timestamp <= TWENTY_FOUR_HOURS) {
-                        if (!latest || status.timestamp > latest.timestamp) latest = status;
+                        if (!latest || status.timestamp > latest.timestamp) {
+                            latest = status;
+                        }
                     }
                 }
                 if (!latest) continue;
-                const div = document.createElement('div'); div.className = 'status-item';
-                div.innerHTML = `<div class="avatar">📸</div><div class="info"><div class="name">${escapeHtml(user)}</div><div class="preview">${latest.text || 'Photo status'} • ${Math.floor((now - latest.timestamp) / 3600000)}h ago</div></div>`;
-                div.onclick = () => viewStatus(user, userStatuses);
-                feed.appendChild(div);
+                
+                var statusDiv = document.createElement('div');
+                statusDiv.className = 'status-item';
+                var hoursAgo = Math.floor((now - latest.timestamp) / 3600000);
+                statusDiv.innerHTML = '<div class="avatar">📸</div><div class="info"><div class="name">' + escapeHtml(user) + '</div><div class="preview">' + (latest.text || 'Photo status') + ' • ' + hoursAgo + 'h ago</div></div>';
+                
+                statusDiv.onclick = (function(u, us) {
+                    return function() { viewStatus(u, us); };
+                })(user, userStatuses);
+                feed.appendChild(statusDiv);
             }
-            if (feed.children.length === 0) feed.innerHTML = '<div style="text-align:center; padding:20px; color:#8696a1;">No recent statuses from friends</div>';
+            
+            if (feed.children.length === 0) {
+                feed.innerHTML = '<div style="text-align:center; padding:20px; color:#8696a1;">No recent statuses from friends</div>';
+            }
         });
     }
 
     function viewStatus(user, statusesObj) {
-        const statusArray = Object.values(statusesObj).filter(s => Date.now() - s.timestamp < 24 * 60 * 60 * 1000).sort((a,b) => a.timestamp - b.timestamp);
-        let idx = 0;
-        function show() {
-            const s = statusArray[idx];
-            if (!s) { document.getElementById('viewStatusModal').classList.remove('show'); return; }
-            const content = document.getElementById('viewStatusContent');
-            const viewers = s.views ? Object.keys(s.views) : [];
-            content.innerHTML = `<div class="status-viewer"><strong>${escapeHtml(user)}</strong><br>${s.text || ''}${s.image ? `<br><img src="${s.image}" width="200">` : ''}<br><small>${new Date(s.timestamp).toLocaleString()}</small><div class="views-list"><strong>👁️ Views (${viewers.length}):</strong><br>${viewers.map(v => escapeHtml(v)).join(', ') || 'No views yet'}</div></div><button id="nextStatusBtn" style="margin-top:10px;">Next ➡️</button>`;
-            document.getElementById('viewStatusModal').classList.add('show');
-            // Mark as viewed
-            db.ref(`statuses/${user}/${s.id}/views/${currentUser}`).set(true);
-            document.getElementById('nextStatusBtn')?.onclick = () => { idx++; show(); };
+        var statusArray = [];
+        var now = Date.now();
+        var TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
+        
+        for (var k in statusesObj) {
+            var s = statusesObj[k];
+            if (now - s.timestamp <= TWENTY_FOUR_HOURS) {
+                statusArray.push(s);
+            }
         }
-        show();
+        statusArray.sort(function(a, b) { return a.timestamp - b.timestamp; });
+        
+        var idx = 0;
+        
+        function showNext() {
+            var status = statusArray[idx];
+            if (!status) {
+                document.getElementById('viewStatusModal').classList.remove('show');
+                return;
+            }
+            var content = document.getElementById('viewStatusContent');
+            var viewers = status.views ? Object.keys(status.views) : [];
+            var viewersHtml = viewers.length > 0 ? viewers.join(', ') : 'No views yet';
+            
+            content.innerHTML = '<div class="status-viewer"><strong>' + escapeHtml(user) + '</strong><br>' + (status.text || '') + (status.image ? '<br><img src="' + status.image + '" width="200">' : '') + '<br><small>' + new Date(status.timestamp).toLocaleString() + '</small><div class="views-list"><strong>👁️ Views (' + viewers.length + '):</strong><br>' + escapeHtml(viewersHtml) + '</div></div><button id="nextStatusBtn" style="margin-top:10px;">Next ➡️</button>';
+            document.getElementById('viewStatusModal').classList.add('show');
+            
+            // Mark as viewed
+            database.ref('statuses/' + user + '/' + status.id + '/views/' + currentUser).set(true);
+            
+            var nextBtn = document.getElementById('nextStatusBtn');
+            if (nextBtn) {
+                nextBtn.onclick = function() {
+                    idx++;
+                    showNext();
+                };
+            }
+        }
+        showNext();
     }
 
     function postStatus() {
-        const text = document.getElementById('statusTextInput').value;
-        const file = document.getElementById('statusImageInput').files[0];
-        if (!text && !file) { alert("Add text or image"); return; }
+        var text = document.getElementById('statusTextInput').value;
+        var file = document.getElementById('statusImageInput').files[0];
+        
+        if (!text && !file) {
+            alert('Add text or image');
+            return;
+        }
+        
         if (file) {
-            const reader = new FileReader();
-            reader.onload = (e) => saveStatus(text, e.target.result);
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                saveStatus(text, e.target.result);
+            };
             reader.readAsDataURL(file);
-        } else { saveStatus(text, null); }
+        } else {
+            saveStatus(text, null);
+        }
     }
-    function saveStatus(text, img) {
-        db.ref(`statuses/${currentUser}/${Date.now()}`).set({
+    
+    function saveStatus(text, image) {
+        var statusId = Date.now();
+        database.ref('statuses/' + currentUser + '/' + statusId).set({
             text: text || '',
-            image: img,
+            image: image,
             timestamp: Date.now(),
             views: {}
         });
@@ -633,88 +947,185 @@
     }
 
     // Profile picture
-    document.getElementById('profilePicBtn').onclick = () => document.getElementById('profilePicInput').click();
-    document.getElementById('profilePicInput').onchange = (e) => {
-        const file = e.target.files[0];
+    var profilePicBtn = document.getElementById('profilePicBtn');
+    var profilePicInput = document.getElementById('profilePicInput');
+    
+    profilePicBtn.onclick = function() {
+        profilePicInput.click();
+    };
+    
+    profilePicInput.onchange = function(e) {
+        var file = e.target.files[0];
         if (file) {
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                db.ref('users/' + currentUser + '/profilePicture').set(ev.target.result);
-                document.getElementById('avatarImg').src = ev.target.result;
-                document.getElementById('avatarImg').style.display = 'block';
-                document.getElementById('avatarEmoji').style.display = 'none';
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+                database.ref('users/' + currentUser + '/profilePicture').set(ev.target.result);
+                var avatarImg = document.getElementById('avatarImg');
+                var avatarEmoji = document.getElementById('avatarEmoji');
+                avatarImg.src = ev.target.result;
+                avatarImg.style.display = 'block';
+                avatarEmoji.style.display = 'none';
             };
             reader.readAsDataURL(file);
         }
     };
 
-    // Groups
-    document.getElementById('createGroupBtn').onclick = () => {
-        if (!friendsList.length) { alert("Add friends first"); return; }
-        const container = document.getElementById('friendsListModal');
-        container.innerHTML = '<div>Select friends:</div>';
-        friendsList.forEach(f => { container.innerHTML += `<label class="friend-checkbox"><input type="checkbox" value="${f}"> ${escapeHtml(f)}</label>`; });
+    // Group creation
+    var createGroupBtn = document.getElementById('createGroupBtn');
+    createGroupBtn.onclick = function() {
+        if (friendsList.length === 0) {
+            alert('Add friends first to create a group');
+            return;
+        }
+        var container = document.getElementById('friendsListModal');
+        container.innerHTML = '<div style="margin-bottom:10px;">Select friends:</div>';
+        for (var i = 0; i < friendsList.length; i++) {
+            container.innerHTML += '<label class="friend-checkbox"><input type="checkbox" value="' + friendsList[i] + '"> ' + escapeHtml(friendsList[i]) + '</label>';
+        }
         document.getElementById('groupModal').classList.add('show');
     };
-    document.getElementById('confirmGroupBtn').onclick = () => {
-        const name = document.getElementById('groupNameInput').value.trim();
-        if (!name) { alert("Group name required"); return; }
-        const selected = Array.from(document.querySelectorAll('#friendsListModal input:checked')).map(cb => cb.value);
-        if (!selected.length) { alert("Select friends"); return; }
-        const members = { [currentUser]: true };
-        selected.forEach(f => members[f] = true);
-        db.ref('groups').push({ name, createdBy: currentUser, members, createdAt: Date.now() });
+    
+    var confirmGroupBtn = document.getElementById('confirmGroupBtn');
+    confirmGroupBtn.onclick = function() {
+        var groupName = document.getElementById('groupNameInput').value.trim();
+        if (!groupName) {
+            alert('Enter group name');
+            return;
+        }
+        var selected = [];
+        var checkboxes = document.querySelectorAll('#friendsListModal input:checked');
+        for (var i = 0; i < checkboxes.length; i++) {
+            selected.push(checkboxes[i].value);
+        }
+        if (selected.length === 0) {
+            alert('Select at least one friend');
+            return;
+        }
+        var members = {};
+        members[currentUser] = true;
+        for (var i = 0; i < selected.length; i++) {
+            members[selected[i]] = true;
+        }
+        database.ref('groups').push({
+            name: groupName,
+            createdBy: currentUser,
+            members: members,
+            createdAt: Date.now()
+        });
         document.getElementById('groupModal').classList.remove('show');
         document.getElementById('groupNameInput').value = '';
-        alert('Group created!');
+        alert('Group "' + groupName + '" created!');
         renderChatsList();
     };
-    document.getElementById('closeGroupModal').onclick = () => document.getElementById('groupModal').classList.remove('show');
-    document.getElementById('postStatusBtn').onclick = postStatus;
-    document.getElementById('closeStatusModal').onclick = () => document.getElementById('statusModal').classList.remove('show');
-    document.getElementById('closeViewStatus').onclick = () => document.getElementById('viewStatusModal').classList.remove('show');
-    photoBtn.onclick = () => chatPhotoInput.click();
-    chatPhotoInput.onchange = (e) => { if (e.target.files[0] && currentChatId) sendPhoto(e.target.files[0]); };
+    
+    var closeGroupModal = document.getElementById('closeGroupModal');
+    closeGroupModal.onclick = function() {
+        document.getElementById('groupModal').classList.remove('show');
+    };
+    
+    var postStatusBtn = document.getElementById('postStatusBtn');
+    var closeStatusModal = document.getElementById('closeStatusModal');
+    var closeViewStatus = document.getElementById('closeViewStatus');
+    
+    postStatusBtn.onclick = postStatus;
+    closeStatusModal.onclick = function() { document.getElementById('statusModal').classList.remove('show'); };
+    closeViewStatus.onclick = function() { document.getElementById('viewStatusModal').classList.remove('show'); };
+    
+    photoBtn.onclick = function() {
+        chatPhotoInput.click();
+    };
+    
+    chatPhotoInput.onchange = function(e) {
+        if (e.target.files[0] && currentChatId) {
+            sendPhoto(e.target.files[0]);
+        }
+    };
+    
     sendBtn.onclick = sendMessage;
-    messageInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
+    messageInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') sendMessage();
+    });
     messageInput.addEventListener('input', emitTyping);
-    document.getElementById('settingsIcon').onclick = () => alert("⚡ CHAT VOID\nby Gentle Tech 🤝 Tosin\n\n30+ Features:\n- Private chats with online dots\n- Groups from friends\n- Status with 24h expiry & view tracking\n- Profile pictures\n- Photo sharing\n- Typing indicators\n- Delete messages");
-
+    
+    var settingsIcon = document.getElementById('settingsIcon');
+    settingsIcon.onclick = function() {
+        alert('⚡ CHAT VOID\n\nby Gentle Tech 🤝 Tosin\n\nFeatures:\n- Private chats with online dots\n- Groups from friends only\n- Status with 24h expiry & view tracking\n- Profile pictures\n- Photo sharing\n- Typing indicators\n- Delete your messages\n- Persistent accounts');
+    };
+    
     // Tab switching
-    document.querySelectorAll('.tab').forEach(tab => {
-        tab.onclick = () => {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
-            const which = tab.dataset.tab;
+    var tabs = document.querySelectorAll('.tab');
+    for (var t = 0; t < tabs.length; t++) {
+        tabs[t].onclick = function() {
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove('active');
+            }
+            this.classList.add('active');
+            var which = this.getAttribute('data-tab');
             document.getElementById('chatsPanel').classList.add('hidden');
             document.getElementById('friendsPanel').classList.add('hidden');
             document.getElementById('statusPanel').classList.add('hidden');
             if (which === 'chats') document.getElementById('chatsPanel').classList.remove('hidden');
             if (which === 'friends') document.getElementById('friendsPanel').classList.remove('hidden');
-            if (which === 'status') { document.getElementById('statusPanel').classList.remove('hidden'); renderStatusList(); }
+            if (which === 'status') {
+                document.getElementById('statusPanel').classList.remove('hidden');
+                renderStatusList();
+            }
         };
-    });
-
-    // Login
+    }
+    
+    // Login function
     function login(username) {
-        if (!username.trim()) { alert("Enter username"); return; }
+        if (!username || username.trim() === '') {
+            alert('Please enter a username');
+            return;
+        }
+        
         currentUser = username.trim();
         localStorage.setItem('chatVoidUser', currentUser);
-        db.ref('users/' + currentUser).update({ username: currentUser, lastLogin: Date.now() });
+        
+        database.ref('users/' + currentUser).update({
+            username: currentUser,
+            lastLogin: Date.now()
+        });
+        
         setupPresence();
         loadUserData();
+        
         loginScreen.classList.add('hidden');
         appDiv.classList.remove('hidden');
         sidebarUsername.innerText = currentUser;
+        
         currentChatId = 'global_announce';
         chatHeaderName.innerText = 'Global Chat';
         document.getElementById('chatAvatar').innerHTML = '🌍';
         loadMessages('global_announce');
     }
-    const saved = localStorage.getItem('chatVoidUser');
-    if (saved) login(saved);
-    loginBtn.onclick = () => login(loginUsername.value);
-    loginUsername.addEventListener('keypress', (e) => { if (e.key === 'Enter') login(loginUsername.value); });
+    
+    // Check for saved user
+    var savedUser = localStorage.getItem('chatVoidUser');
+    if (savedUser && savedUser.trim() !== '') {
+        login(savedUser);
+    }
+    
+    loginBtn.onclick = function() {
+        var username = loginUsername.value.trim();
+        if (username === '') {
+            alert('Please enter a username');
+            return;
+        }
+        login(username);
+    };
+    
+    loginUsername.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            var username = loginUsername.value.trim();
+            if (username === '') {
+                alert('Please enter a username');
+                return;
+            }
+            login(username);
+        }
+    });
 </script>
 </body>
-                        </html>
+    </html>
